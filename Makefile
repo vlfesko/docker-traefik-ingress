@@ -118,7 +118,7 @@ init:
 	fi
 	@if [ ! -f ./dynamic/customize.yml ]; then \
 		echo "Creating dynamic/customize.yml from dynamic-example/tls-local.yml..."; \
-		cp ./dynamic-example/tls-local.yml ./dynamic/customize.yml; \
+		cp ./dynamic-examples/tls-local.yml ./dynamic/customize.yml; \
 	else \
 		echo "dynamic/customize.yml already exists. Skipping..."; \
 	fi
