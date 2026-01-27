@@ -12,14 +12,14 @@ ifneq ($(shell which docker-compose),)
 else
     DOCKER_COMPOSE := docker compose
 endif
-COMPOSE_FILES := -f compose.yml
-ifneq ($(wildcard compose.$(COMPOSE_ENV).yml),)
-    COMPOSE_FILES += -f compose.$(COMPOSE_ENV).yml
+COMPOSE_FILES := -f compose.yaml
+ifneq ($(wildcard compose.$(COMPOSE_ENV).yaml),)
+    COMPOSE_FILES += -f compose.$(COMPOSE_ENV).yaml
 endif
 
 ifeq ($(UNAME),Darwin arm64)
-    ifneq ($(wildcard compose.$(COMPOSE_ENV).arm64v8.yml),)
-        COMPOSE_FILES += -f compose.$(COMPOSE_ENV).arm64v8.yml
+    ifneq ($(wildcard compose.$(COMPOSE_ENV).arm64v8.yaml),)
+        COMPOSE_FILES += -f compose.$(COMPOSE_ENV).arm64v8.yaml
     endif
     export DOCKER_DEFAULT_PLATFORM=linux/arm64/v8
 endif
