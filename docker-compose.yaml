@@ -1,7 +1,6 @@
 services:
   traefik:
     image: traefik:v3.6
-    container_name: traefik
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
@@ -15,7 +14,6 @@ services:
       - ./certs:/certs:ro
       - ./dynamic:/dynamic:ro
       - ./letsencrypt:/letsencrypt
-      - ./cloudflare:/cloudflare
     command:
       # EntryPoints
       - "--entrypoints.web.address=:80"

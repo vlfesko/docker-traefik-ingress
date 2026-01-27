@@ -1,9 +1,0 @@
-#tls:
-#  certificates:
-#    - certFile: /cloudflare/example.com.origin.crt
-#      keyFile: /cloudflare/example.com.origin.key
-#  stores:
-#    default:
-#      defaultCertificate:
-#        certFile: /cloudflare/example.com.origin.crt
-#        keyFile: /cloudflare/example.com.origin.key

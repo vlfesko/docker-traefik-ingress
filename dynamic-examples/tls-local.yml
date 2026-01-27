@@ -1,0 +1,10 @@
+# Local self-signed *docker.localhost certificates as default
+tls:
+  certificates:
+    - certFile: /certs/docker.localhost.server.crt
+      keyFile: /certs/docker.localhost.server.key
+  stores:
+    default:
+      defaultCertificate:
+        certFile: /certs/docker.localhost.server.crt
+        keyFile: /certs/docker.localhost.server.key

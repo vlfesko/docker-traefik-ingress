@@ -1,0 +1,10 @@
+# CloudFlare Origin certificates as default
+tls:
+  certificates:
+    - certFile: /certs/cloudflare.origin.crt
+      keyFile: /certs/cloudflare.origin.key
+  stores:
+    default:
+      defaultCertificate:
+        certFile: /certs/cloudflare.origin.crt
+        keyFile: /certs/cloudflare.origin.key

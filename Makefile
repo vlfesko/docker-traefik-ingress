@@ -1,0 +1,118 @@
+include .env.example
+-include .env
+
+.PHONY: help build pull up down start restart stop prune ps shell logs init
+
+default: up
+
+SHELL := /bin/bash
+UNAME := $(shell uname -sm)
+ifneq ($(shell which docker-compose),)
+    DOCKER_COMPOSE := docker-compose
+else
+    DOCKER_COMPOSE := docker compose
+endif
+COMPOSE_FILES := -f compose.yml
+ifneq ($(wildcard compose.$(COMPOSE_ENV).yml),)
+    COMPOSE_FILES += -f compose.$(COMPOSE_ENV).yml
+endif
+
+ifeq ($(UNAME),Darwin arm64)
+    ifneq ($(wildcard compose.$(COMPOSE_ENV).arm64v8.yml),)
+        COMPOSE_FILES += -f compose.$(COMPOSE_ENV).arm64v8.yml
+    endif
+    export DOCKER_DEFAULT_PLATFORM=linux/arm64/v8
+endif
+
+DOCKER_COMPOSE_W_FILES = $(DOCKER_COMPOSE) $(COMPOSE_FILES)
+
+## help	:	Print commands help.
+help : Makefile
+	@sed -n 's/^##//p' $<
+
+## build	:	Build docker compose images.
+build:
+	@echo "Building images $(PROJECT_NAME)..."
+	$(DOCKER_COMPOSE_W_FILES) build
+
+## pull	:	Pull container images.
+pull:
+	@echo "Pulling container images for $(PROJECT_NAME)..."
+	$(DOCKER_COMPOSE_W_FILES) pull
+
+## up	:	Start up containers.
+up:
+	@echo "Starting up containers for $(PROJECT_NAME)..."
+	$(DOCKER_COMPOSE_W_FILES) up -d --remove-orphans
+
+## down	:	Stop all containers.
+down:
+	@echo "Stopping containers for $(PROJECT_NAME)..."
+	$(DOCKER_COMPOSE_W_FILES) stop
+
+## start	:	Start containers without updating.
+start:
+	@echo "Starting containers for $(PROJECT_NAME) from where you left off..."
+	$(DOCKER_COMPOSE_W_FILES) start
+
+## restart	:	Restart containers without updating.
+restart:
+	@echo "Restarting containers for $(PROJECT_NAME)..."
+	$(DOCKER_COMPOSE_W_FILES) restart $(filter-out $@,$(MAKECMDGOALS))
+
+## stop	:	Stop containers.
+##		You can optionally pass an argument with the service name to stop single container
+##		stop mariadb	: Stop `mariadb` container.
+##		stop mariadb app	: Stop `mariadb` and `app` containers.
+stop:
+	@echo "Stopping containers for $(PROJECT_NAME)..."
+	$(DOCKER_COMPOSE_W_FILES) stop $(filter-out $@,$(MAKECMDGOALS))
+
+## prune	:	Remove containers and their volumes.
+##		You can optionally pass an argument with the service name to prune single container
+##		prune mariadb	: Prune `mariadb` container and remove its volumes.
+##		prune mariadb app	: Prune `mariadb` and `app` containers and remove their volumes.
+prune:
+	@echo "Removing containers for $(PROJECT_NAME)..."
+	$(DOCKER_COMPOSE_W_FILES) down -v $(filter-out $@,$(MAKECMDGOALS))
+
+## ps	:	List running containers.
+ps:
+	@docker ps --filter name='$(PROJECT_NAME)*'
+
+## shell	:	Access `traefik` container via shell.
+##		You can optionally pass an argument with a service name to open a shell on the specified container
+shell:
+	$(DOCKER_COMPOSE) exec $(or $(filter-out $@,$(MAKECMDGOALS)), 'traefik') sh
+
+## logs	:	View containers logs.
+##		You can optinally pass an argument with the service name to limit logs
+##		logs app	: View `app` container logs.
+##		logs nginx app	: View `nginx` and `app` containers logs.
+logs:
+	$(DOCKER_COMPOSE) logs -f $(filter-out $@,$(MAKECMDGOALS))
+
+## init	:	Initialize the project by setting up .env, installing mkcert, and generating certificates.
+init:
+	@if [ ! -f .env ]; then \
+		echo "Creating .env file from .env.example..."; \
+		cp .env.example .env; \
+	else \
+		echo ".env file already exists. Skipping..."; \
+	fi
+	@if [ ! -f /usr/local/bin/mkcert ]; then \
+		echo "Installing mkcert..."; \
+		./certs/bin/install-mkcert; \
+	else \
+		echo "mkcert already installed. Skipping..."; \
+	fi
+	@if [ ! -f ./certs/docker.localhost.server.key ]; then \
+		echo "Generating certificates..."; \
+		cd ./certs/; ./bin/generate-certificates; cd -; \
+	else \
+		echo "Certificates already exist. Skipping..."; \
+	fi
+
+# https://stackoverflow.com/a/6273809/1826109
+%:
+	@:
