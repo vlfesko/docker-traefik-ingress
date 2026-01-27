@@ -7,6 +7,7 @@ default: up
 
 SHELL := /bin/bash
 UNAME := $(shell uname -sm)
+DEFAULT_CONTAINER := $(MAKEFILE_DEFAULT_CONTAINER)
 ifneq ($(shell which docker-compose),)
     DOCKER_COMPOSE := docker-compose
 else
@@ -84,10 +85,10 @@ prune:
 ps:
 	@docker ps --filter name='$(PROJECT_NAME)*'
 
-## shell	:	Access `traefik` container via shell.
+## shell	:	Access `$(DEFAULT_CONTAINER)` container via shell.
 ##		You can optionally pass an argument with a service name to open a shell on the specified container
 shell:
-	$(DOCKER_COMPOSE) exec $(or $(filter-out $@,$(MAKECMDGOALS)), 'traefik') sh
+	$(DOCKER_COMPOSE) exec $(or $(filter-out $@,$(MAKECMDGOALS)), $(DEFAULT_CONTAINER)) sh
 
 ## logs	:	View containers logs.
 ##		You can optinally pass an argument with the service name to limit logs
@@ -96,7 +97,7 @@ shell:
 logs:
 	$(DOCKER_COMPOSE) logs -f $(filter-out $@,$(MAKECMDGOALS))
 
-## init	:	Initialize the project by setting up .env, installing mkcert, and generating certificates.
+## init	:	Initialize the project
 init:
 	@if [ ! -f .env ]; then \
 		echo "Creating .env file from .env.example..."; \
