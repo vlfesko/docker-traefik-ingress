@@ -4,4 +4,9 @@ services:
       - "80:80"
       - "443:443"
     labels:
+      # Routing by header value
       - "traefik.http.routers.${COMPOSE_PROJECT_NAME}-dashboard.rule=Header(`X-Traefik-Host`, `traefik.infra.docker.localhost`)"
+
+      # Basic‑auth
+      - "traefik.http.middlewares.${COMPOSE_PROJECT_NAME}-dashboard-auth.basicauth.users=${X_TRAEFIK_HTTP_AUTH}"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}-dashboard.middlewares=traefik-dashboard-auth@docker"

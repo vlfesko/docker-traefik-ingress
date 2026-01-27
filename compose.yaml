@@ -59,10 +59,6 @@ services:
       - "traefik.http.routers.${COMPOSE_PROJECT_NAME}-dashboard.service=api@internal"
       - "traefik.http.routers.${COMPOSE_PROJECT_NAME}-dashboard.tls=true"
 
-      # Basic‑auth
-      - "traefik.http.middlewares.${COMPOSE_PROJECT_NAME}-dashboard-auth.basicauth.users=${X_TRAEFIK_HTTP_AUTH}"
-      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}-dashboard.middlewares=traefik-dashboard-auth@docker"
-
 networks:
   proxy:
     name: proxy
