@@ -24,6 +24,10 @@ ifeq ($(UNAME),Darwin arm64)
     export DOCKER_DEFAULT_PLATFORM=linux/arm64/v8
 endif
 
+ifneq ($(wildcard compose.override.yaml),)
+    COMPOSE_FILES += -f compose.override.yaml
+endif
+
 DOCKER_COMPOSE_W_FILES = $(DOCKER_COMPOSE) $(COMPOSE_FILES)
 
 ## help	:	Print commands help.
@@ -111,6 +115,12 @@ init:
 		cd ./certs/; ./bin/generate-certificates; cd -; \
 	else \
 		echo "Certificates already exist. Skipping..."; \
+	fi
+	@if [ ! -f ./dynamic/customize.yml ]; then \
+		echo "Creating dynamic/customize.yml from dynamic-example/tls-local.yml..."; \
+		cp ./dynamic-example/tls-local.yml ./dynamic/customize.yml; \
+	else \
+		echo "dynamic/customize.yml already exists. Skipping..."; \
 	fi
 
 # https://stackoverflow.com/a/6273809/1826109
