@@ -53,14 +53,15 @@ services:
       - "traefik.enable=true"
 
       # Dashboard
-      - "traefik.http.routers.traefik-dashboard.rule=Host(`${X_TRAEFIK_DOMAIN}`)"
-      - "traefik.http.routers.traefik-dashboard.entrypoints=websecure"
-      - "traefik.http.routers.traefik-dashboard.service=api@internal"
-      - "traefik.http.routers.traefik-dashboard.tls=true"
+      - "traefik.http.services.${COMPOSE_PROJECT_NAME}.loadbalancer.server.port=8080"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}-dashboard.rule=Host(`${X_TRAEFIK_DOMAIN}`)"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}-dashboard.entrypoints=websecure"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}-dashboard.service=api@internal"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}-dashboard.tls=true"
 
       # Basic‑auth
-      - "traefik.http.middlewares.traefik-dashboard-auth.basicauth.users=${X_TRAEFIK_HTTP_AUTH}"
-      - "traefik.http.routers.traefik-dashboard.middlewares=traefik-dashboard-auth@docker"
+      - "traefik.http.middlewares.${COMPOSE_PROJECT_NAME}-dashboard-auth.basicauth.users=${X_TRAEFIK_HTTP_AUTH}"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}-dashboard.middlewares=traefik-dashboard-auth@docker"
 
 networks:
   proxy:
