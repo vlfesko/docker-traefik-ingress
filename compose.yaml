@@ -53,7 +53,7 @@ services:
       - "traefik.enable=true"
 
       # Dashboard
-      - "traefik.http.services.${COMPOSE_PROJECT_NAME}.loadbalancer.server.port=8080"
+      - "traefik.http.services.${COMPOSE_PROJECT_NAME}-dashboard.loadbalancer.server.port=8080"
       - "traefik.http.routers.${COMPOSE_PROJECT_NAME}-dashboard.rule=Host(`${X_TRAEFIK_DOMAIN}`)"
       - "traefik.http.routers.${COMPOSE_PROJECT_NAME}-dashboard.entrypoints=websecure"
       - "traefik.http.routers.${COMPOSE_PROJECT_NAME}-dashboard.service=api@internal"
