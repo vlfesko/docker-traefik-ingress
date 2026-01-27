@@ -1,3 +1,4 @@
 .env
 certs/*.*
+docker-compose.override.yaml
 dynamic/customize.yml
