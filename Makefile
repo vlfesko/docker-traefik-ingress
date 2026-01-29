@@ -1,13 +1,14 @@
 include .env.example
 -include .env
+-include Makefile.project.mk
 
-.PHONY: help build pull up down start restart stop prune ps shell logs init
+.PHONY: help build pull up down start restart stop prune ps shell logs init-env
 
 default: up
 
 SHELL := /bin/bash
 UNAME := $(shell uname -sm)
-DEFAULT_CONTAINER := $(MAKEFILE_DEFAULT_CONTAINER)
+DEFAULT_CONTAINER := $(or $(MAKEFILE_DEFAULT_CONTAINER),app)
 ifneq ($(shell which docker-compose),)
     DOCKER_COMPOSE := docker-compose
 else
@@ -91,37 +92,19 @@ shell:
 	$(DOCKER_COMPOSE) exec $(or $(filter-out $@,$(MAKECMDGOALS)), $(DEFAULT_CONTAINER)) sh
 
 ## logs	:	View containers logs.
-##		You can optinally pass an argument with the service name to limit logs
+##		You can optionally pass an argument with the service name to limit logs
 ##		logs app	: View `app` container logs.
 ##		logs nginx app	: View `nginx` and `app` containers logs.
 logs:
 	$(DOCKER_COMPOSE) logs -f $(filter-out $@,$(MAKECMDGOALS))
 
-## init	:	Initialize the project
-init:
+## init-env	:	Initialize the project environment
+init-env:
 	@if [ ! -f .env ]; then \
 		echo "Creating .env file from .env.example..."; \
 		cp .env.example .env; \
 	else \
 		echo ".env file already exists. Skipping..."; \
-	fi
-	@if [ ! -f /usr/local/bin/mkcert ]; then \
-		echo "Installing mkcert..."; \
-		./certs/bin/install-mkcert; \
-	else \
-		echo "mkcert already installed. Skipping..."; \
-	fi
-	@if [ ! -f ./certs/docker.localhost.server.key ]; then \
-		echo "Generating certificates..."; \
-		cd ./certs/; ./bin/generate-certificates; cd -; \
-	else \
-		echo "Certificates already exist. Skipping..."; \
-	fi
-	@if [ ! -f ./dynamic/customize.yml ]; then \
-		echo "Creating dynamic/customize.yml from dynamic-example/tls-local.yml..."; \
-		cp ./dynamic-examples/tls-local.yml ./dynamic/customize.yml; \
-	else \
-		echo "dynamic/customize.yml already exists. Skipping..."; \
 	fi
 
 # https://stackoverflow.com/a/6273809/1826109
