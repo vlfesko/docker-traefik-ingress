@@ -29,6 +29,11 @@ services:
       # Attach the static configuration files
       - "--providers.file.directory=/dynamic"
 
+      # Plugins
+      # Real IP plugin
+      #- "--experimental.plugins.traefik-real-ip.moduleName=github.com/zekihan/traefik-real-ip"
+      #- "--experimental.plugins.traefik-real-ip.version=v0.1.20"
+
       # Providers 
       - "--providers.docker=true"
       - "--providers.docker.exposedbydefault=false"
