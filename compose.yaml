@@ -11,6 +11,7 @@ services:
       - ./certs:/certs:ro
       - ./dynamic:/dynamic:ro
       - ./letsencrypt:/letsencrypt
+      - ./log:/var/log/traefik
     command:
       # EntryPoints
       - "--entrypoints.web.address=:80"
@@ -45,7 +46,10 @@ services:
 
       # Observability 
       - "--log.level=DEBUG"
+      # Apache Common Log Format
       - "--accesslog=true"
+      - "--accesslog.filepath=/var/log/traefik/access.log"
+      - "--accesslog.format=common"
       - "--metrics.prometheus=true"
 
       # Let's Encrypt certificate resolver

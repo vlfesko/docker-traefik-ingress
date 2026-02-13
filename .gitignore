@@ -2,3 +2,4 @@
 certs/*.*
 compose.override.yaml
 dynamic/customize.yml
+log/
