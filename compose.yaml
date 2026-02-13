@@ -18,11 +18,13 @@ services:
       - "--entrypoints.web.http.redirections.entrypoint.to=websecure"
       - "--entrypoints.web.http.redirections.entrypoint.scheme=https"
       - "--entrypoints.web.http.redirections.entrypoint.permanent=true"
+      - "--entrypoints.web.http.middlewares=real-ip@file"
       - "--entrypoints.web.transport.respondingTimeouts.readTimeout=300s"
       - "--entrypoints.web.transport.respondingTimeouts.writeTimeout=300s"
       - "--entrypoints.web.transport.respondingTimeouts.idleTimeout=300s"
       - "--entrypoints.websecure.address=:443"
       - "--entrypoints.websecure.http.tls=true"
+      - "--entrypoints.websecure.http.middlewares=real-ip@file"
       - "--entrypoints.websecure.transport.respondingTimeouts.readTimeout=300s"
       - "--entrypoints.websecure.transport.respondingTimeouts.writeTimeout=300s"
       - "--entrypoints.websecure.transport.respondingTimeouts.idleTimeout=300s"
@@ -44,12 +46,15 @@ services:
       - "--api.dashboard=true"
       - "--api.insecure=false"
 
-      # Observability 
+      # Observability
       - "--log.level=DEBUG"
       # Apache Common Log Format
       - "--accesslog=true"
       - "--accesslog.filepath=/var/log/traefik/access.log"
-      - "--accesslog.format=common"
+      - "--accesslog.format=json"
+      - "--accessLog.fields.headers.defaultMode=drop"
+      - "--accessLog.fields.headers.names.CF-Connecting-IP=keep"
+      - "--accessLog.fields.headers.names.User-Agent=keep"
       - "--metrics.prometheus=true"
 
       # Let's Encrypt certificate resolver
