@@ -7,8 +7,8 @@ http:
           thrustLocal: true
           thrustCloudFlare: true
           thrustEdgeOne: false
-          trustedIPs:
-            - "1.2.3.4/32"
-            - "10.0.0.0/8"
+#          trustedIPs:
+#            - "1.2.3.4/32"
+#            - "10.0.0.0/8"
           logLevel: info
           denyUntrusted: false
