@@ -3,3 +3,6 @@ certs/*.*
 compose.override.yaml
 dynamic/customize.yml
 log/
+
+# Traefik writes the real Let's Encrypt account key + certs here at runtime — never commit it
+letsencrypt/acme.json
